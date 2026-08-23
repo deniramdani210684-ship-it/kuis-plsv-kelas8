@@ -1,0 +1,845 @@
+html_code = """<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif: PLSV & PtLSV Kelas 8</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --primary-dark: #4338CA;
+            --secondary-color: #06B6D4;
+            --accent-color: #F59E0B;
+            --success-color: #10B981;
+            --danger-color: #EF4444;
+            --bg-color: #F0F9FF;
+            --card-bg: #FFFFFF;
+            --text-dark: #1E293B;
+            --text-light: #64748B;
+            --border-radius: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(#E0F2FE 2px, transparent 2px);
+            background-size: 24px 24px;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1, h2, h3, .brand-title {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 750px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 4px solid #E0F2FE;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* SCREEN MANAGEMENT */
+        .screen {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* START SCREEN */
+        .start-screen {
+            text-align: center;
+        }
+
+        .banner-icon {
+            font-size: 4rem;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .start-screen h1 {
+            font-size: 2.2rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .start-screen p.subtitle {
+            color: var(--text-light);
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #CBD5E1;
+            border-radius: 14px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15);
+        }
+
+        .rules-box {
+            background: #F8FAFC;
+            border-radius: 14px;
+            padding: 15px 20px;
+            margin-bottom: 25px;
+            text-align: left;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .rules-box h4 {
+            color: var(--accent-color);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rules-box ul {
+            list-style-type: none;
+            font-size: 0.95rem;
+            color: var(--text-light);
+        }
+
+        .rules-box ul li {
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 6px 0 var(--primary-dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 var(--primary-dark);
+        }
+
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 var(--primary-dark);
+        }
+
+        /* GAME HEADER / STATUS BAR */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #F1F5F9;
+            padding: 15px 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+        }
+
+        .user-badge {
+            font-weight: 700;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lives-container {
+            display: flex;
+            gap: 4px;
+            color: var(--danger-color);
+            font-size: 1.3rem;
+        }
+
+        .score-box {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+            background: #FEF3C7;
+            padding: 6px 14px;
+            border-radius: 20px;
+        }
+
+        /* TIMER & PROGRESS */
+        .quiz-progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #E2E8F0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .quiz-progress-fill {
+            height: 100%;
+            background: var(--secondary-color);
+            width: 5%;
+            transition: width 0.3s ease;
+        }
+
+        .timer-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .timer-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+
+        .timer-circle {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #EEF2FF;
+            border: 3px solid var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+        }
+
+        .streak-badge {
+            background: #ECFDF5;
+            color: var(--success-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: none;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); }
+            100% { transform: scale(1); }
+        }
+
+        /* QUESTION CARD */
+        .question-card {
+            background: #F8FAFC;
+            border: 2px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            min-height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.5;
+        }
+
+        /* OPTIONS GRID */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 550px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            background: white;
+            border: 2px solid #CBD5E1;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 0 #CBD5E1;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary-color);
+            background: #EEF2FF;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 var(--primary-color);
+        }
+
+        .option-prefix {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #F1F5F9;
+            color: var(--text-light);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        /* ANIMATIONS FOR FEEDBACK */
+        .option-btn.correct {
+            background: #DEF7EC !important;
+            border-color: var(--success-color) !important;
+            color: #03543F !important;
+            box-shadow: 0 4px 0 var(--success-color) !important;
+            animation: pulseGreen 0.4s ease;
+        }
+
+        .option-btn.correct .option-prefix {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .option-btn.wrong {
+            background: #FDE8E8 !important;
+            border-color: var(--danger-color) !important;
+            color: #9B1C1C !important;
+            box-shadow: 0 4px 0 var(--danger-color) !important;
+            animation: shakeRed 0.4s ease;
+        }
+
+        .option-btn.wrong .option-prefix {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        @keyframes pulseGreen {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shakeRed {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* END SCREEN */
+        .end-screen {
+            text-align: center;
+        }
+
+        .result-badge {
+            font-size: 3.5rem;
+            margin-bottom: 10px;
+        }
+
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .stat-card {
+            background: #F8FAFC;
+            padding: 16px;
+            border-radius: 14px;
+            border: 2px solid #E2E8F0;
+        }
+
+        .stat-card h3 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+        }
+
+        .stat-card p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            font-weight: 700;
+        }
+
+        .rekap-box {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 2px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+            background: #FAF5FF;
+        }
+
+        .rekap-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 12px;
+            border-bottom: 1px solid #E2E8F0;
+            font-size: 0.9rem;
+        }
+
+        .rekap-item:last-child {
+            border-bottom: none;
+        }
+
+        .text-correct { color: var(--success-color); font-weight: bold; }
+        .text-wrong { color: var(--danger-color); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- 1. START / REGISTRATION SCREEN -->
+        <div id="startScreen" class="screen active start-screen">
+            <div class="banner-icon"><i class="fa-solid fa-gamepad"></i></div>
+            <h1>PLSV vs PtLSV Challenge</h1>
+            <p class="subtitle">Kuis Matematika Interaktif Kelas 8</p>
+
+            <form id="registerForm" onsubmit="startGame(event)">
+                <div class="form-group">
+                    <label for="studentName"><i class="fa-solid fa-user"></i> Nama Lengkap Siswa</label>
+                    <input type="text" id="studentName" placeholder="Masukkan nama lengkap..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentClass"><i class="fa-solid fa-school"></i> Pilih Kelas</label>
+                    <select id="studentClass" required>
+                        <option value="">-- Pilih Kelas --</option>
+                        <option value="8A">Kelas 8-A</option>
+                        <option value="8B">Kelas 8-B</option>
+                        <option value="8C">Kelas 8-C</option>
+                        <option value="8D">Kelas 8-D</option>
+                    </select>
+                </div>
+
+                <div class="rules-box">
+                    <h4><i class="fa-solid fa-circle-info"></i> Aturan Permainan:</h4>
+                    <ul>
+                        <li><i class="fa-solid fa-check text-correct"></i> 20 Ronde soal pilihan ganda PLSV & PtLSV</li>
+                        <li><i class="fa-solid fa-clock"></i> Batas waktu **20 detik** per soal</li>
+                        <li><i class="fa-solid fa-heart text-wrong"></i> Modal **5 Nyawa** (salah/kehabisan waktu = -1 nyawa)</li>
+                        <li><i class="fa-solid fa-fire text-correct"></i> Bonus **Streak Poin** untuk jawaban benar beruntun</li>
+                    </ul>
+                </div>
+
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-play"></i> Mulai Permainan</button>
+            </form>
+        </div>
+
+        <!-- 2. GAMEPLAY SCREEN -->
+        <div id="gameScreen" class="screen">
+            <div class="game-header">
+                <div class="user-badge">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span id="displayUserInfo">Siswa (8A)</span>
+                </div>
+                <div class="lives-container" id="livesDisplay">
+                    <i class="fa-solid fa-heart"></i>
+                    <i class="fa-solid fa-heart"></i>
+                    <i class="fa-solid fa-heart"></i>
+                    <i class="fa-solid fa-heart"></i>
+                    <i class="fa-solid fa-heart"></i>
+                </div>
+                <div class="score-box">
+                    <i class="fa-solid fa-star"></i> <span id="scoreDisplay">0</span>
+                </div>
+            </div>
+
+            <div class="quiz-progress-bar">
+                <div id="progressFill" class="quiz-progress-fill"></div>
+            </div>
+
+            <div class="timer-container">
+                <div class="timer-badge">
+                    <div class="timer-circle" id="timerDisplay">20</div>
+                    <span>Detik</span>
+                </div>
+                <div id="streakBadge" class="streak-badge">
+                    <i class="fa-solid fa-fire"></i> <span id="streakCount">0</span>x Streak (+<span id="streakBonus">0</span>)
+                </div>
+                <div style="font-weight: 700; color: var(--text-light)">
+                    Soal <span id="currentQNum">1</span> / 20
+                </div>
+            </div>
+
+            <div class="question-card">
+                <div class="question-text" id="questionText">Memuat pertanyaan...</div>
+            </div>
+
+            <div class="options-grid" id="optionsGrid">
+                <!-- Option buttons populated by JS -->
+            </div>
+        </div>
+
+        <!-- 3. END / RESULTS SCREEN -->
+        <div id="endScreen" class="screen end-screen">
+            <div class="result-badge" id="resultIcon">🏆</div>
+            <h2 id="resultTitle">Permainan Selesai!</h2>
+            <p id="resultSubtitle" style="color: var(--text-light); margin-top: 5px;">Kerja bagus!</p>
+
+            <div class="result-stats">
+                <div class="stat-card">
+                    <h3 id="finalScore">0</h3>
+                    <p>SKOR TOTAL</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="finalAccuracy">0/20</h3>
+                    <p>BENAR</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="finalLives">5/5</h3>
+                    <p>SISA NYAWA</p>
+                </div>
+            </div>
+
+            <h4 style="text-align: left; margin-bottom: 8px; color: var(--text-dark);">Rincian Jawaban Siswa:</h4>
+            <div class="rekap-box" id="rekapBox">
+                <!-- Detailed Q1-Q20 items -->
+            </div>
+
+            <button onclick="resetGame()" class="btn-primary">
+                <i class="fa-solid fa-rotate-right"></i> Main Lagi
+            </button>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT GAME LOGIC -->
+    <script>
+        // SOAL BANK (20 Soal PLSV & PtLSV)
+        const questionsData = [
+            { q: "Mana yang merupakan contoh Persamaan Linear Satu Variabel (PLSV)?", options: ["x + 5 = 12", "x + y = 10", "x² - 4 = 0", "2x + 3 > 7"], answer: 0, type: "PLSV" },
+            { q: "Manakah yang merupakan Pertidaksamaan Linear Satu Variabel (PtLSV)?", options: ["2a + 3 = 9", "a - 4 > 6", "a² + 2 ≤ 8", "a + b < 5"], answer: 1, type: "PtLSV" },
+            { q: "Tanda hubung yang digunakan pada Persamaan Linear adalah...", options: ["=", ">", "≠", "≥"], answer: 0, type: "PLSV" },
+            { q: "Simbol berikut yang TIDAK digunakan dalam PtLSV adalah...", options: ["<", "≤", "=", "≥"], answer: 2, type: "PtLSV" },
+            { q: "Pangkat tertinggi dari variabel pada PLSV adalah...", options: ["0", "2", "3", "1"], answer: 3, type: "PLSV" },
+            { q: "Nilai x yang memenuhi persamaan x - 3 = 7 adalah...", options: ["10", "4", "-4", "21"], answer: 0, type: "PLSV" },
+            { q: "Bentuk 'Tinggi badan minimal 150 cm' jika dinyatakan dalam ketidaksamaan t adalah...", options: ["t < 150", "t ≥ 150", "t ≤ 150", "t > 150"], answer: 1, type: "PtLSV" },
+            { q: "Penyelesaian dari 2x = 14 adalah...", options: ["x = 28", "x = 12", "x = 7", "x = 16"], answer: 2, type: "PLSV" },
+            { q: "Penyelesaian dari x + 2 < 8 adalah...", options: ["x < 6", "x > 6", "x < 10", "x > 10"], answer: 0, type: "PtLSV" },
+            { q: "Banyak variabel pada persamaan 3m + 5 = 20 adalah...", options: ["3", "2", "0", "1"], answer: 3, type: "PLSV" },
+            { q: "Di antara kalimat berikut, yang merupakan PLSV adalah...", options: ["3p - 2 = 10", "x + y = 5", "x² + 2x + 1 = 0", "2x + 5"], answer: 0, type: "PLSV" },
+            { q: "Manakah yang termasuk PtLSV?", options: ["2x² > 8", "3y + 2 ≤ 11", "x - y ≥ 3", "4a + 1 = 9"], answer: 1, type: "PtLSV" },
+            { q: "Nilai y yang memenuhi 2y + 4 = 10 adalah...", options: ["y = 2", "y = 4", "y = 3", "y = 5"], answer: 2, type: "PLSV" },
+            { q: "Jika x + 5 ≥ 12, maka nilai x yang memenuhi adalah...", options: ["x ≤ 7", "x ≥ 17", "x ≤ 17", "x ≥ 7"], answer: 3, type: "PtLSV" },
+            { q: "Usia Budi (b) 5 tahun lebih tua dari Ani. Jika usia Budi 15 tahun, model PLSV yang benar adalah...", options: ["b + 5 = 15", "a + 5 = 15", "a - 5 = 15", "5a = 15"], answer: 1, type: "PLSV" },
+            { q: "Muatan maksimum truk (m) adalah 2000 kg. Bentuk PtLSV yang sesuai adalah...", options: ["m > 2000", "m < 2000", "m ≤ 2000", "m ≥ 2000"], answer: 2, type: "PtLSV" },
+            { q: "Nilai n dari persamaan 3n - 6 = 12 adalah...", options: ["n = 2", "n = 4", "n = 8", "n = 6"], answer: 3, type: "PLSV" },
+            { q: "Bentuk ketidaksamaan yang menyatakan 'paling banyak 10' adalah...", options: ["≤ 10", "≥ 10", "> 10", "< 10"], answer: 0, type: "PtLSV" },
+            { q: "Kalimat terbuka yang dihubungkan tanda sama dengan dan variabelnya berpangkat satu disebut...", options: ["PtLSV", "PLSV", "PLDV", "Kuadrat"], answer: 1, type: "PLSV" },
+            { q: "Kalimat terbuka yang menggunakan tanda <, >, ≤, atau ≥ dengan satu variabel berpangkat satu disebut...", options: ["PLSV", "PLDV", "PtLSV", "Aritmatika"], answer: 2, type: "PtLSV" }
+        ];
+
+        // GAME STATE
+        let studentData = { name: "", class: "" };
+        let currentQIndex = 0;
+        let lives = 5;
+        let score = 0;
+        let streak = 0;
+        let timer = null;
+        let timeLeft = 20;
+        let userAnswers = []; // Record of all answers
+
+        // ELEMENTS
+        const startScreen = document.getElementById("startScreen");
+        const gameScreen = document.getElementById("gameScreen");
+        const endScreen = document.getElementById("endScreen");
+
+        function switchScreen(screen) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            screen.classList.add('active');
+        }
+
+        // START GAME
+        function startGame(e) {
+            e.preventDefault();
+            const nameInput = document.getElementById("studentName").value.trim();
+            const classInput = document.getElementById("studentClass").value;
+
+            if (!nameInput || !classInput) return;
+
+            studentData.name = nameInput;
+            studentData.class = classInput;
+
+            document.getElementById("displayUserInfo").innerText = `${studentData.name} (${studentData.class})`;
+            
+            // Reset state
+            currentQIndex = 0;
+            lives = 5;
+            score = 0;
+            streak = 0;
+            userAnswers = [];
+            
+            updateLivesDisplay();
+            document.getElementById("scoreDisplay").innerText = score;
+            
+            switchScreen(gameScreen);
+            loadQuestion();
+        }
+
+        // LOAD QUESTION
+        function loadQuestion() {
+            if (currentQIndex >= questionsData.length || lives <= 0) {
+                endGame();
+                return;
+            }
+
+            // Update Progress & Question Num
+            document.getElementById("currentQNum").innerText = currentQIndex + 1;
+            document.getElementById("progressFill").style.width = `${((currentQIndex + 1) / questionsData.length) * 100}%`;
+
+            const currentQ = questionsData[currentQIndex];
+            document.getElementById("questionText").innerText = currentQ.q;
+
+            // Render Options
+            const optionsGrid = document.getElementById("optionsGrid");
+            optionsGrid.innerHTML = "";
+            const prefixes = ["A", "B", "C", "D"];
+
+            currentQ.options.forEach((optText, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn";
+                btn.innerHTML = `<div class="option-prefix">${prefixes[idx]}</div> <span>${optText}</span>`;
+                btn.onclick = () => checkAnswer(idx);
+                optionsGrid.appendChild(btn);
+            });
+
+            // Reset & Start Timer (20 Seconds)
+            resetTimer();
+        }
+
+        // TIMER LOGIC
+        function resetTimer() {
+            clearInterval(timer);
+            timeLeft = 20;
+            document.getElementById("timerDisplay").innerText = timeLeft;
+
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById("timerDisplay").innerText = timeLeft;
+
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        // HANDLE TIMEOUT
+        function handleTimeout() {
+            recordAnswer(-1, false);
+            lives--;
+            streak = 0;
+            updateLivesDisplay();
+            updateStreakDisplay();
+
+            // Highlight correct answer
+            highlightAnswers(-1, questionsData[currentQIndex].answer);
+
+            setTimeout(() => {
+                currentQIndex++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        // CHECK ANSWER
+        function checkAnswer(selectedIdx) {
+            clearInterval(timer);
+            const currentQ = questionsData[currentQIndex];
+            const isCorrect = (selectedIdx === currentQ.answer);
+
+            disableOptionButtons();
+
+            if (isCorrect) {
+                streak++;
+                const bonusPoints = (streak > 1) ? (streak - 1) * 50 : 0;
+                const pointsGained = 100 + bonusPoints;
+                score += pointsGained;
+                document.getElementById("scoreDisplay").innerText = score;
+                
+                recordAnswer(selectedIdx, true);
+                updateStreakDisplay();
+            } else {
+                lives--;
+                streak = 0;
+                recordAnswer(selectedIdx, false);
+                updateLivesDisplay();
+                updateStreakDisplay();
+            }
+
+            highlightAnswers(selectedIdx, currentQ.answer);
+
+            setTimeout(() => {
+                currentQIndex++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        function disableOptionButtons() {
+            const btns = document.querySelectorAll(".option-btn");
+            btns.forEach(btn => btn.disabled = true);
+        }
+
+        function highlightAnswers(selectedIdx, correctIdx) {
+            const btns = document.querySelectorAll(".option-btn");
+            btns.forEach((btn, idx) => {
+                if (idx === correctIdx) {
+                    btn.classList.add("correct");
+                } else if (idx === selectedIdx) {
+                    btn.classList.add("wrong");
+                }
+            });
+        }
+
+        function recordAnswer(selectedIdx, isCorrect) {
+            const prefixes = ["A", "B", "C", "D"];
+            userAnswers.push({
+                qNum: currentQIndex + 1,
+                userChoice: selectedIdx >= 0 ? prefixes[selectedIdx] : "Waktu Habis",
+                correctChoice: prefixes[questionsData[currentQIndex].answer],
+                isCorrect: isCorrect
+            });
+        }
+
+        function updateLivesDisplay() {
+            const container = document.getElementById("livesDisplay");
+            container.innerHTML = "";
+            for (let i = 0; i < 5; i++) {
+                if (i < lives) {
+                    container.innerHTML += '<i class="fa-solid fa-heart"></i>';
+                } else {
+                    container.innerHTML += '<i class="fa-regular fa-heart" style="opacity: 0.4;"></i>';
+                }
+            }
+        }
+
+        function updateStreakDisplay() {
+            const streakBadge = document.getElementById("streakBadge");
+            if (streak > 1) {
+                streakBadge.style.display = "flex";
+                document.getElementById("streakCount").innerText = streak;
+                document.getElementById("streakBonus").innerText = (streak - 1) * 50;
+            } else {
+                streakBadge.style.display = "none";
+            }
+        }
+
+        // END GAME
+        function endGame() {
+            clearInterval(timer);
+            switchScreen(endScreen);
+
+            const correctCount = userAnswers.filter(a => a.isCorrect).length;
+
+            document.getElementById("finalScore").innerText = score;
+            document.getElementById("finalAccuracy").innerText = `${correctCount}/20`;
+            document.getElementById("finalLives").innerText = `${lives}/5`;
+
+            if (lives <= 0) {
+                document.getElementById("resultIcon").innerText = "💔";
+                document.getElementById("resultTitle").innerText = "Nyawa Habis!";
+                document.getElementById("resultSubtitle").innerText = `Jangan menyerah, ${studentData.name}! Coba latihan lagi yuk.`;
+            } else if (correctCount >= 15) {
+                document.getElementById("resultIcon").innerText = "🏆";
+                document.getElementById("resultTitle").innerText = "Luar Biasa!";
+                document.getElementById("resultSubtitle").innerText = `Selamat ${studentData.name}, kamu menguasai PLSV & PtLSV!`;
+            } else {
+                document.getElementById("resultIcon").innerText = "👏";
+                document.getElementById("resultTitle").innerText = "Hasil Yang Bagus!";
+                document.getElementById("resultSubtitle").innerText = `Tingkatkan lagi pemahamanmu ya, ${studentData.name}!`;
+            }
+
+            // Render Rekap Box
+            const rekapBox = document.getElementById("rekapBox");
+            rekapBox.innerHTML = "";
+            userAnswers.forEach(ans => {
+                const item = document.createElement("div");
+                item.className = "rekap-item";
+                item.innerHTML = `
+                    <span><strong>Q${ans.qNum}:</strong> Jawabanmu: ${ans.userChoice} (Kunci: ${ans.correctChoice})</span>
+                    <span class="${ans.isCorrect ? 'text-correct' : 'text-wrong'}">${ans.isCorrect ? '✔ Benar' : '✘ Salah'}</span>
+                `;
+                rekapBox.appendChild(item);
+            });
+        }
+
+        function resetGame() {
+            document.getElementById("studentName").value = "";
+            switchScreen(startScreen);
+        }
+    </script>
+</body>
+</html>
+"""
+
+file_path = "index.html"
+with open(file_path, "w", encoding="utf-8") as f:
+    f.write(html_code.strip())
+
+print(f"File {file_path} successfully generated.")
